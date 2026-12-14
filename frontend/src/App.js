@@ -794,13 +794,35 @@ export default function App() {
     });
   },[states,indicator,selected,selectState]);
 
-  useEffect(()=>{
-    if(leafletRef.current||!mapRef.current) return;
-    const map=L.map(mapRef.current,{zoomControl:false,attributionControl:false}).setView([22,82],5);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(map);
-    map.on('click',()=>{setSelected(null);setSidebarDeepDive(null);map.flyTo([22,82],5,{duration:0.8});});
-    leafletRef.current=map;
-  },[]);
+ useEffect(() => {
+  if (leafletRef.current || !mapRef.current) return;
+
+  const map = L.map(mapRef.current, {
+    zoomControl: false,
+    attributionControl: true
+  }).setView([22, 82], 5);
+
+  L.tileLayer(
+    `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${process.env.REACT_APP_CARTO_API_KEY}`,
+    {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+    }
+  ).addTo(map);
+
+  map.on('click', () => {
+    setSelected(null);
+    setSidebarDeepDive(null);
+    map.flyTo([22, 82], 5, { duration: 0.8 });
+  });
+
+  leafletRef.current = map;
+
+  return () => {
+    map.remove();
+    leafletRef.current = null;
+  };
+}, []);
 
   const avgCrime=summary?.avgCrime;
   const avgLiteracy=summary?.avgLiteracy;
